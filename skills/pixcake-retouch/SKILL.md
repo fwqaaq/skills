@@ -1,8 +1,8 @@
 ---
 name: pixcake-retouch
-description: 像素蛋糕（PixCake 10.x）商业级 AI 修图指导与操控 Skill。用于看图诊断、构图与二次裁剪、生成分模块修图方案卡，并通过 MCP、GUI 或人工协同在像素蛋糕中执行精修、人像美型（含下颌线与脸型重塑）、AI 语义蒙版、调色与风格复刻（滨田英明、川内伦子、富士、Portra 400、王家卫、森山大道、蜷川实花、韩系奶油肌、电影青橙）及批量同步导出。只要用户提到“像素蛋糕”“PixCake”“修图”“精修”“构图”“二次构图”“裁剪”“比例转换”“人像美型”“下颌线”“瘦脸”“调色”“风格复刻”“批量修图”“证件照修图”或上传照片请求给出后期方案，都应触发此 Skill。
+description: 像素蛋糕（PixCake 10.x）商业级 AI 修图指导与操控 Skill。用于选片与精修价值分流、看图诊断、构图与二次裁剪、生成分模块修图方案卡，并通过 MCP、GUI 或人工协同在像素蛋糕中执行精修、人像美型（含下颌线与脸型重塑）、AI 语义蒙版、调色与风格复刻（滨田英明、川内伦子、富士、Portra 400、王家卫、森山大道、蜷川实花、韩系奶油肌、电影青橙）及批量同步导出。只要用户提到“像素蛋糕”“PixCake”“选片”“挑图”“AI挑图”“哪张值得修”“废片筛选”“连拍选优”“修图”“精修”“构图”“二次构图”“裁剪”“比例转换”“人像美型”“下颌线”“瘦脸”“调色”“风格复刻”“批量修图”“证件照修图”，或上传单张/多张照片请求挑选与给出后期方案，都应触发此 Skill。
 metadata:
-  version: 1.4.0
+  version: 1.5.0
   target_app: PixCake 10.2.5 (com.xiangtian.pixcakepc)
   language: zh-CN
   default_aesthetic: 自然优先（默认轻度区间，保留个人辨识度）
@@ -30,14 +30,13 @@ metadata:
 
 每次涉及修改照片或批量操作前，必须先遵守 `references/control/safety.md`。
 
-### 第 2 步：看图诊断
+### 第 2 步：选片分流与看图诊断
 
-接收照片（或像素蛋糕当前预览截图）后，先按 `references/diagnosis/checklist.md` 第 0 步测量（JPEG / PNG / HEIC 与 RAW 原片均可在 macOS 下直接跑 `measure.py stats` 做初诊，调色闭环统一测画布截图或导出 JPEG），再按需加载诊断模块：
+接收照片或画布截图后，按单图/多图分支测量与诊断。原片（含 HEIC/RAW）在 macOS 可直接跑 `measure.py` 初诊，调色闭环测画布截图或导出 JPEG：
 
-- 必读 `references/diagnosis/checklist.md`：从曝光与直方图、白平衡、肤色、人像瑕疵、背景干扰、构图与透视六个维度记录问题。
-- 涉及构图/裁剪、比例转换，或维度 6 发现倾斜、冗余边角、切关节风险或证件照构图时，读 `references/composition/cropping.md`。
-- 涉及人脸美型时读 `references/diagnosis/face-shape.md`：识别脸型（鹅蛋、圆、方、长、心形、菱形、梨形）、下颌线清晰度、太阳穴与颧骨过渡、双下巴与左右对称性。
-- 按拍摄类型读 `references/diagnosis/scenes.md`：匹配场景默认边界（人像写真/约拍、婚纱/影楼批量、儿童/全家福、证件照/形象照、街拍/纪实/风光）。
+- **多图选片 / 连拍 PK**：先跑 `measure.py cull` 并读 `references/culling/selection.md` 完成三级分流，仅对胜出的 `4~5★` 主片生成第 3 步精修方案卡。
+- **单图硬伤预警**：检出严重跑焦、闭眼或面部死白时，先按 `references/culling/selection.md` 预警“不建议重度精修”并问替代片。无替代片仅给低成本抢救。
+- **单图常规诊断**：必读 `references/diagnosis/checklist.md` 完成第 0 步测量与 6 维检查；涉及裁剪/比例转换读 `references/composition/cropping.md`，涉及美型读 `references/diagnosis/face-shape.md`，按题材读 `references/diagnosis/scenes.md`。
 
 ### 第 3 步：生成修图方案卡
 
@@ -46,6 +45,7 @@ metadata:
 ```markdown
 ## 修图诊断摘要
 - 场景与主体：<拍摄类型 / 人物分组（女/男/儿童/长辈）>
+- 精修价值：<推荐精修 (4~5★) / 建议基础快修 (3★) / 不建议重度精修·仅抢救>
 - 主要问题：<列出 3~5 条核心观察，如偏暗、下颌线略宽、背景偏杂>
 - 面部逐项（有人像时）：脸型 / 下颌 / 眼下 / 眼皮 / 眉鼻 / 唇 / 牙 / 妆，各写结论或「不动」
 - 目标风格：<如自然清透 / 滨田英明>
@@ -107,8 +107,9 @@ metadata:
 | 操控通道与安全 | `references/control/mcp.md` | 检查或调用像素蛋糕官方 MCP 时 |
 | 操控通道与安全 | `references/control/gui.md` | 使用截图、快捷键、`⌘F` 搜索或换算 LR/像素蛋糕滑杆时 |
 | 操控通道与安全 | `references/control/safety.md` | 执行修改、批量同步、遇到未成年人或证件照时 |
-| 测量与校准 | `scripts/measure.py` | 诊断、风格对照、交付复测时运行（`stats` / `compare` / `check`，无需读源码） |
+| 测量与校准 | `scripts/measure.py` | 诊断、选片对比、风格对照、交付复测时运行（`stats` / `cull` / `compare` / `check`，无需读源码） |
 | 测量与校准 | `references/control/calibration.md` | 调色滑杆实测校准，或软件升级后复核数值时 |
+| 选片与分流 | `references/culling/selection.md` | 收到多图选片/连拍 PK、单图硬伤预警或大批量 AI 挑图分流时 |
 | 诊断与场景 | `references/diagnosis/checklist.md` | 每次首次看图诊断时 |
 | 诊断与场景 | `references/diagnosis/face-shape.md` | 需要判断脸型、下颌线或面部不对称时 |
 | 诊断与场景 | `references/diagnosis/scenes.md` | 需要匹配 5 类场景的默认流程与上限时 |

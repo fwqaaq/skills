@@ -1,8 +1,8 @@
 # pixcake-retouch
 
-面向像素蛋糕（PixCake 10.2.5）的商业级 AI 修图指导与操控 skill，当前版本 `1.4.0`。
+面向像素蛋糕（PixCake 10.2.5）的商业级 AI 修图指导与操控 skill，当前版本 `1.5.0`。
 
-覆盖诊断、裁剪、人像美型、语义蒙版、风格复刻和批量导出。配套零安装测量脚本 `scripts/measure.py`。
+覆盖选片分流、诊断、裁剪、人像美型、语义蒙版、风格复刻和批量导出。配套零安装测量脚本 `scripts/measure.py`。
 
 ## 安装
 
@@ -10,12 +10,12 @@
 npx skills add fwqaaq/skills --skill pixcake-retouch -g
 ```
 
-安装后，提到“像素蛋糕”“PixCake”“修图”“构图”“裁剪”“下颌线”“调色”或上传照片请求方案即可触发。
+安装后，提到“像素蛋糕”“PixCake”“选片”“挑图”“修图”“构图”“裁剪”“调色”即可触发。上传照片请求挑片或修图方案同样触发。
 
 ## 五步修图闭环
 
 1. **确认操控通道**：优先检测官方 MCP（内测未开时自动降级为 GUI 协同或方案卡人工执行）。
-2. **测量与诊断**：先跑 `scripts/measure.py stats` 获取亮度、溢出与肤色实测值，再做 6 维诊断和面部逐项过筛。
+2. **选片分流与诊断**：多图先跑 `scripts/measure.py cull` 完成三级分流，单图跑 `stats` 做 6 维诊断、硬伤预警和面部逐项过筛。
 3. **生成方案卡**：按场景红线与自然轻度区间输出分模块方案卡；涉及裁剪时附 2~3 个百分比候选方案。
 4. **分阶段执行**：按「镜头调整 → 透视拉直 → 裁剪 → 还原 → 人像 → 背景 → 风格 → 蒙版 → 颗粒」顺序操作。
 5. **复测与交付**：导出后复测 `check` 或 `stats`，多图任务采用标准片驱动批量同步并排除坐标敏感项。
@@ -25,6 +25,7 @@ npx skills add fwqaaq/skills --skill pixcake-retouch -g
 | 分组 | 文件数 | 覆盖内容 |
 | --- | --- | --- |
 | 操控与安全 | 4 | MCP 探测、10.2.5 实机 GUI 布局、安全红线和调色校准表 |
+| 选片与分流 | 1 | 三级分流、四道漏斗、连拍 PK 权重、单图硬伤抢救与三轮挑图闭环 |
 | 诊断与场景 | 3 | 6 维检查清单、脸型判别和 5 类拍摄场景边界 |
 | 构图与裁剪 | 1 | 实机 `裁剪工具` 面板、7 类比例换算、双保护线和多候选模板 |
 | 人像精修 | 6 | 皮肤、面部重塑、8 种脸型配方、五官、妆发和体态衣物 |
@@ -38,8 +39,11 @@ npx skills add fwqaaq/skills --skill pixcake-retouch -g
 `scripts/measure.py` 使用 `uv` 内联依赖，无需手动安装环境。支持 PNG / JPEG / WebP / TIFF；在 macOS 上可通过系统 `sips` 解码 `.HEIC` 和相机 RAW（RAW 仅作初诊参考）。
 
 ```bash
-# 查看单张图片的影调、溢出和肤色读数
+# 查看单张图片的影调、溢出、锐度和肤色读数
 uv run scripts/measure.py stats photo.jpg --face x,y,w,h
+
+# 多图连拍横向对比清晰度与曝光底线
+uv run scripts/measure.py cull burst1.jpg burst2.jpg burst3.jpg --face x,y,w,h
 
 # 对照风格卡目标指纹
 uv run scripts/measure.py check shot.png --style hamada-hideaki --crop x,y,w,h --face x,y,w,h

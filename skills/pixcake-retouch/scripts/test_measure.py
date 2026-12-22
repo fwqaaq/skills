@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).parent))
 import measure  # noqa: E402
@@ -191,3 +191,85 @@ def test_sips_unavailable_or_failed_raises_value_error(tmp_path, monkeypatch):
     )
     with pytest.raises(ValueError, match="解码"):
         measure.stats(heic)
+
+
+def _patterned(tmp_path, name, size=(120, 120), blur_radius=0, white_box=None, stripe_box=None):
+    img = Image.new("RGB", size, (128, 128, 128))
+    draw = ImageDraw.Draw(img)
+    target = stripe_box or (20, 20, size[0] - 20, size[1] - 20)
+    x0, y0, x1, y1 = target
+    for x in range(x0, x1, 4):
+        draw.rectangle((x, y0, x + 1, y1), fill=(240, 240, 240))
+    if blur_radius:
+        img = img.filter(ImageFilter.GaussianBlur(radius=blur_radius))
+    if white_box:
+        draw = ImageDraw.Draw(img)
+        draw.rectangle(white_box, fill=(255, 255, 255))
+    path = tmp_path / name
+    img.save(path)
+    return path
+
+
+def test_sharpness_distinguishes_sharp_edge_from_blur(tmp_path):
+    sharp_path = _patterned(tmp_path, "sharp.png")
+    blur_path = _patterned(tmp_path, "blur.png", blur_radius=3)
+    solid_path = solid(tmp_path, "solid.png", (128, 128, 128), size=(120, 120))
+
+    s_sharp = measure.stats(sharp_path, face=(20, 20, 80, 80))
+    s_blur = measure.stats(blur_path, face=(20, 20, 80, 80))
+    s_solid = measure.stats(solid_path, face=(20, 20, 80, 80))
+
+    assert s_sharp["sharpness"] > s_blur["sharpness"] > s_solid["sharpness"] == 0.0
+    assert s_sharp["face_sharpness"] > s_blur["face_sharpness"] > s_solid["face_sharpness"] == 0.0
+
+
+def test_cull_ranks_burst_and_flags_soft_in_group(tmp_path):
+    sharp_ok = _patterned(tmp_path, "01_sharp.png")
+    soft_blur = _patterned(tmp_path, "02_soft.png", blur_radius=3)
+    clipped = _patterned(tmp_path, "03_clipped.png", white_box=(0, 0, 120, 30))
+
+    res = measure.cull([soft_blur, clipped, sharp_ok])
+    by_file = {item["file"]: item for item in res["images"]}
+    assert res["ranking_by_sharpness"][-1] == "02_soft.png"
+    assert res["best_sharpness_file"] in ("01_sharp.png", "03_clipped.png")
+    assert "soft_in_group" in by_file["02_soft.png"]["tech_flags"]
+    assert "severe_highlight_clip" in by_file["03_clipped.png"]["tech_flags"]
+    assert "severe_highlight_clip" not in by_file["01_sharp.png"]["tech_flags"]
+
+
+def test_cull_flags_low_resolution_only_without_crop(tmp_path):
+    small = _patterned(tmp_path, "small.png", size=(120, 120))
+    no_crop = measure.cull([small])
+    with_crop = measure.cull([small], crop=(10, 10, 100, 100))
+    assert "low_resolution" in no_crop["images"][0]["tech_flags"]
+    assert "low_resolution" not in with_crop["images"][0]["tech_flags"]
+
+
+def test_cull_uses_face_sharpness_when_face_provided(tmp_path):
+    sharp_face = _patterned(tmp_path, "sharp_face.png", size=(160, 160), stripe_box=(40, 40, 120, 120))
+    img_b = Image.new("RGB", (160, 160), (128, 128, 128))
+    draw_b = ImageDraw.Draw(img_b)
+    for x in range(0, 36, 2):
+        draw_b.rectangle((x, 0, x, 160), fill=(255, 255, 255))
+    blur_face = tmp_path / "blur_face.png"
+    img_b.save(blur_face)
+
+    res = measure.cull([blur_face, sharp_face], face=(40, 40, 80, 80))
+    assert res["sharpness_basis"] == "face_sharpness"
+    assert res["best_sharpness_file"] == "sharp_face.png"
+    assert res["ranking_by_sharpness"] == ["sharp_face.png", "blur_face.png"]
+
+
+def test_cli_cull_subcommand_json(tmp_path):
+    img1 = _patterned(tmp_path, "a.png")
+    img2 = _patterned(tmp_path, "b.png", blur_radius=3)
+    script = Path(__file__).parent / "measure.py"
+    out = subprocess.run(
+        [sys.executable, str(script), "cull", str(img1), str(img2)],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    data = json.loads(out)
+    assert data["count"] == 2
+    assert data["best_sharpness_file"] == "a.png"
+    assert data["ranking_by_sharpness"] == ["a.png", "b.png"]
+    assert "note" in data

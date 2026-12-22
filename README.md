@@ -26,7 +26,7 @@ From a local checkout, run `npx skills add .` in the repo root.
 ## Catalog
 
 - [`chinese-tech-writing`](./skills/chinese-tech-writing) — Draft, review, and auto-lint Chinese technical documentation, READMEs, and API specs against GB/T 15834 and modern bilingual typesetting rules
-- [`pixcake-retouch`](./skills/pixcake-retouch) — Diagnose photos, plan crop compositions, and execute commercial-grade portrait retouching and film-style color grading in PixCake (像素蛋糕 10.2.5) with Lab/luma verification
+- [`pixcake-retouch`](./skills/pixcake-retouch) — Cull bursts and triage retouch value, diagnose photos, plan crop compositions, and execute commercial-grade portrait retouching and film-style color grading in PixCake (像素蛋糕 10.2.5) with Lab/luma verification
 
 ## Structure
 
@@ -35,7 +35,7 @@ Each skill lives in `skills/<skill-name>/` with a `SKILL.md` entrypoint and prog
 ```text
 skills/
 ├── chinese-tech-writing/   # SKILL.md + Node.js Markdown linter & templates
-└── pixcake-retouch/        # SKILL.md + 33 domain references + uv/Python Lab meter
+└── pixcake-retouch/        # SKILL.md + 34 domain references + uv/Python Lab meter
 ```
 
 ## Verify

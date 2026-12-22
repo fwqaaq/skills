@@ -2,11 +2,12 @@
 # requires-python = ">=3.10"
 # dependencies = ["pillow", "numpy"]
 # ///
-"""修图量化工具：测量照片的影调、色偏与肤色，并对照风格卡的目标指纹。
+"""修图量化工具：测量照片的影调、色偏、肤色与清晰度，支持多图选片对比与风格指纹校验。
 
 uv run scripts/measure.py stats <图> [--crop x,y,w,h] [--face x,y,w,h]
 uv run scripts/measure.py compare <前> <后> [--crop] [--face] [--after-crop] [--after-face]
 uv run scripts/measure.py check <图> --style <风格卡名> [--variant 分支] [--crop] [--face]
+uv run scripts/measure.py cull <图1> [图2 ...] [--crop x,y,w,h] [--face x,y,w,h]
 
 坐标均为输入图片的像素坐标（--face 与 --crop 使用同一坐标系）。
 支持常见 PNG/JPEG/WebP/TIFF，并在 macOS 下自动通过内置 sips 解码 .HEIC/.HEIF 与相机 RAW（RAW 仅作初诊参考）。
@@ -102,6 +103,23 @@ def luma_of(rgb):
     return rgb @ np.array([0.2126, 0.7152, 0.0722])
 
 
+def sharpness_of(arr, top_ratio=0.02):
+    """计算二维亮度图的 Top-K% 拉普拉斯边缘能量，抗大面积虚化背景稀释。"""
+    h, w = arr.shape[:2]
+    if h < 3 or w < 3:
+        return 0.0
+    rgb = arr.astype(np.float32)
+    luma = 0.2126 * rgb[:, :, 0] + 0.7152 * rgb[:, :, 1] + 0.0722 * rgb[:, :, 2]
+    lap = np.abs(
+        luma[:-2, 1:-1] + luma[2:, 1:-1]
+        + luma[1:-1, :-2] + luma[1:-1, 2:]
+        - 4.0 * luma[1:-1, 1:-1]
+    ).ravel()
+    k = max(1, int(lap.size * top_ratio))
+    top_k = np.partition(lap, lap.size - k)[lap.size - k:]
+    return round(float(top_k.mean()), 2)
+
+
 def saturation_of(rgb):
     high, low = rgb.max(axis=1), rgb.min(axis=1)
     return np.divide(high - low, high, out=np.zeros_like(high), where=high > 0) * 100
@@ -166,6 +184,7 @@ def stats(path, crop=None, face=None):
         "highlight_clip": round(float((luma >= 250).mean()) * 100, 2),
         "shadow_clip": round(float((luma <= 5).mean()) * 100, 2),
         "saturation_mean": round(float(saturation_of(rgb).mean()), 1),
+        "sharpness": sharpness_of(view, top_ratio=0.02),
     }
     result["shadow_hue"], result["shadow_chroma"] = tone_region(rgb, luma <= p25)
     result["highlight_hue"], result["highlight_chroma"] = tone_region(rgb, luma >= p75)
@@ -175,8 +194,10 @@ def stats(path, crop=None, face=None):
     if face:
         if crop:
             face = (face[0] - crop[0], face[1] - crop[1], face[2], face[3])
-        skin, warnings = skin_stats(to_pixels(cut(view, face)))
+        face_view = cut(view, face)
+        skin, warnings = skin_stats(to_pixels(face_view))
         result.update(skin)
+        result["face_sharpness"] = sharpness_of(face_view, top_ratio=0.05)
         result["warnings"].extend(warnings)
     return result
 
@@ -269,6 +290,74 @@ def check(path, card, variant=None, crop=None, face=None):
     return {"summary": summary, "items": items, "warnings": measured["warnings"]}
 
 
+def cull(paths, crop=None, face=None):
+    """多图横向对比与客观技术初筛，返回锐度排名、相对锐度与技术风险标签。"""
+    if not paths:
+        raise ValueError("请至少提供 1 张图片路径")
+    raw_entries = []
+    basis = "face_sharpness" if face else "sharpness"
+    for p in paths:
+        s = stats(p, crop=crop, face=face)
+        primary = s[basis]
+        raw_entries.append((p, s, primary))
+
+    best_sharpness = max((primary for _, _, primary in raw_entries), default=0.0)
+    names = [Path(p).name for p in paths]
+    use_full_path = len(set(names)) != len(names)
+
+    entries = []
+    for p, s, primary in raw_entries:
+        label = str(p) if use_full_path else Path(p).name
+        rel = round(primary / best_sharpness * 100, 1) if best_sharpness > 0 else 0.0
+        flags = []
+        if crop is None and max(s["size"]) < 2048:
+            flags.append("low_resolution")
+        if s["highlight_clip"] > 8.0:
+            flags.append("severe_highlight_clip")
+        if s["shadow_clip"] > 15.0:
+            flags.append("severe_shadow_clip")
+        if s["luma_p50"] < 45:
+            flags.append("extreme_underexposure")
+        if s["luma_p50"] > 225:
+            flags.append("extreme_overexposure")
+        if primary < 5.0:
+            flags.append("very_low_sharpness")
+        if len(raw_entries) >= 2 and best_sharpness >= 8.0 and primary < 0.65 * best_sharpness:
+            flags.append("soft_in_group")
+
+        item = {
+            "file": label,
+            "path": str(p),
+            "size": s["size"],
+            "sharpness": s["sharpness"],
+            "relative_sharpness": rel,
+            "luma_p1": s["luma_p1"],
+            "luma_p50": s["luma_p50"],
+            "luma_p99": s["luma_p99"],
+            "highlight_clip": s["highlight_clip"],
+            "shadow_clip": s["shadow_clip"],
+            "saturation_mean": s["saturation_mean"],
+            "tech_flags": flags,
+            "warnings": s["warnings"],
+        }
+        if face:
+            item["face_sharpness"] = s["face_sharpness"]
+            item["skin_ratio"] = s["skin_ratio"]
+            item["skin_hue"] = s["skin_hue"]
+            item["skin_luma"] = s["skin_luma"]
+        entries.append((primary, item))
+
+    ranking = [item["file"] for _, item in sorted(entries, key=lambda pair: pair[0], reverse=True)]
+    return {
+        "count": len(entries),
+        "sharpness_basis": basis,
+        "best_sharpness_file": ranking[0] if ranking else None,
+        "ranking_by_sharpness": ranking,
+        "images": [item for _, item in entries],
+        "note": "脚本仅提供清晰度与曝光底线客观读数，最终去留须结合 AI 视觉核对眼神、微表情与光影构图。",
+    }
+
+
 def parse_box(text):
     parts = text.split(",")
     if len(parts) != 4:
@@ -301,6 +390,10 @@ def main():
         if command == "check":
             sub.add_argument("--style", required=True)
             sub.add_argument("--variant")
+    cull_sub = commands.add_parser("cull")
+    cull_sub.add_argument("images", nargs="+")
+    cull_sub.add_argument("--crop", type=parse_box)
+    cull_sub.add_argument("--face", type=parse_box)
     args = parser.parse_args()
 
     try:
@@ -308,6 +401,8 @@ def main():
             result = stats(args.image, args.crop, args.face)
         elif args.command == "compare":
             result = compare(args.before, args.after, args.crop, args.face, args.after_crop, args.after_face)
+        elif args.command == "cull":
+            result = cull(args.images, args.crop, args.face)
         else:
             result = check(args.image, resolve_card(args.style), args.variant, args.crop, args.face)
     except (ValueError, OSError) as error:
