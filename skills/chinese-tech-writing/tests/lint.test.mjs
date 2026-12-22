@@ -23,7 +23,7 @@ function fixture(name) {
 
 test('clean.md has no issues', () => {
   const result = runLint([fixture('clean.md')]);
-  assert.match(result.stdout, /共发现 0 处问题/);
+  assert.match(result.stdout, /通过，未发现剩余问题/);
   assert.equal(result.status, 0);
 });
 
@@ -60,7 +60,7 @@ test('--fix corrects mechanical issues in fixable.md', () => {
     assert.equal(lines.find((l) => l.startsWith('全角括号内多余空格')), '全角括号内多余空格：（文本）');
 
     const verify = runLint([target]);
-    assert.match(verify.stdout, /共发现 0 处问题/);
+    assert.match(verify.stdout, /通过，未发现剩余问题/);
     assert.equal(verify.status, 0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -74,7 +74,7 @@ test('heading-skip-level detects level jumps', () => {
 });
 
 test('heading-orphan detects sole child heading', () => {
-  const result = runLint([fixture('heading-orphan.md')]);
+  const result = runLint(['--strict', fixture('heading-orphan.md')]);
   assert.match(result.stdout, /\[heading-orphan\]/);
   assert.equal(result.status, 1);
 });
@@ -92,7 +92,7 @@ test('heading-trailing-period detects heading ending with period', () => {
 });
 
 test('sentence-length detects overly long clauses', () => {
-  const result = runLint([fixture('sentence-length.md')]);
+  const result = runLint(['--strict', fixture('sentence-length.md')]);
   assert.match(result.stdout, /\[sentence-length\]/);
   assert.equal(result.status, 1);
 });
@@ -104,7 +104,7 @@ test('ellipsis-with-deng detects "……等"', () => {
 });
 
 test('thousand-separator-missing flags large numbers but not standard references', () => {
-  const result = runLint([fixture('thousand-separator-missing.md')]);
+  const result = runLint(['--strict', fixture('thousand-separator-missing.md')]);
   assert.match(result.stdout, /:3:\d+\s+\[thousand-separator-missing\]/);
   assert.doesNotMatch(result.stdout, /:5:\d+\s+\[thousand-separator-missing\]/);
   assert.equal(result.status, 1);
@@ -118,4 +118,23 @@ test('filename-convention flags non-conforming filenames', () => {
 test('filename-convention exempts README.md', () => {
   const result = runLint([join(repoRoot, 'README.md')]);
   assert.doesNotMatch(result.stdout, /\[filename-convention\]/);
+});
+
+test('filename-convention exempts localized README filenames', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-locale-'));
+  const target = join(dir, 'README.zh-CN.md');
+  writeFileSync(target, '# 中文说明\n\n这是一份合规说明。\n');
+  try {
+    const result = runLint([target]);
+    assert.doesNotMatch(result.stdout, /\[filename-convention\]/);
+    assert.equal(result.status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('directory argument expands markdown files and skips fixtures', () => {
+  const result = runLint([join(repoRoot, 'tests')]);
+  assert.doesNotMatch(result.stdout, /bad_file_name\.md/);
+  assert.equal(result.status, 0);
 });

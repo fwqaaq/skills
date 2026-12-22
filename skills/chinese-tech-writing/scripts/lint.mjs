@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, basename, extname } from 'node:path';
 
-const EXCLUDE_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', 'coverage']);
+const EXCLUDE_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', 'coverage', 'fixtures']);
 const FILENAME_EXCEPTIONS = new Set([
   'README',
   'LICENSE',
@@ -540,6 +540,7 @@ function checkFilename(filePath) {
   const base = basename(filePath);
   const name = base.replace(/\.[^.]+$/, '');
   if (FILENAME_EXCEPTIONS.has(name.toUpperCase())) return null;
+  if (/^(?:README|CHANGELOG|CONTRIBUTING)\.[a-z]{2}(?:-[A-Z]{2})?$/.test(name)) return null;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
     return {
       lineNo: 0,
@@ -611,7 +612,10 @@ try {
 }
 
 const color = createPainter(shouldUseColor(options.colorMode));
-const targets = options.files.length > 0 ? options.files : collectMarkdownFiles('.');
+const rawTargets = options.files.length > 0 ? options.files : ['.'];
+const targets = rawTargets.flatMap((target) => (
+  statSync(target).isDirectory() ? collectMarkdownFiles(target) : [target]
+));
 let foundErrors = 0;
 let fixedErrors = 0;
 let remainingErrors = 0;
