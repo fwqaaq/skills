@@ -1,0 +1,555 @@
+{
+ "version": 1,
+ "note": "CALIBRATED overlay: GUI-diff verified ranges/labels; overrides params-schema.json",
+ "params": [
+  {
+   "pf": 0,
+   "label": "祛斑祛痘",
+   "key": "spotless",
+   "min": 0,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 皮肤批"
+  },
+  {
+   "pf": 3,
+   "min": 0,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 皮肤批"
+  },
+  {
+   "pf": 100,
+   "label": "眉毛程度（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 101,
+   "label": "卧蚕程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 103,
+   "label": "眼线程度（上）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 105,
+   "label": "睫毛程度（上左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 106,
+   "min": 0,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 妆容批 腮红程度"
+  },
+  {
+   "pf": 107,
+   "min": 0,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 妆容批 口红程度"
+  },
+  {
+   "pf": 111,
+   "label": "美瞳程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 114,
+   "label": "睫毛程度（上右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 115,
+   "label": "脸部装饰程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 116,
+   "label": "修容程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 117,
+   "label": "眉毛程度（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 118,
+   "label": "睫毛程度（下左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 119,
+   "label": "睫毛程度（下右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 120,
+   "label": "卧蚕上下（左）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 121,
+   "label": "卧蚕上下（右）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 122,
+   "label": "卧蚕左右（左）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 123,
+   "label": "卧蚕左右（右）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 124,
+   "label": "卧蚕大小（左）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 125,
+   "label": "卧蚕大小（右）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 249,
+   "label": "脸型预设程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g4 20->0.2"
+  },
+  {
+   "pf": 300,
+   "label": "滤镜程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g4 18->0.18"
+  },
+  {
+   "pf": 413,
+   "min": 0,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 全身批 天鹅颈左"
+  },
+  {
+   "pf": 414,
+   "min": 0,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 全身批 天鹅颈右"
+  },
+  {
+   "pf": 8057,
+   "label": "眼妆饱和度（左）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 8058,
+   "label": "眼妆明度（左）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 8059,
+   "label": "眼妆立体度（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 8061,
+   "label": "眼妆饱和度（右）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 8062,
+   "label": "眼妆明度（右）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 8063,
+   "label": "眼妆立体度（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 21078,
+   "label": "宠物亮眼（左）",
+   "kind": "slider",
+   "source": "skipped 2026-12-23: needs pet photo"
+  },
+  {
+   "pf": 21079,
+   "label": "宠物亮眼（右）",
+   "kind": "slider",
+   "source": "skipped 2026-12-23: needs pet photo"
+  },
+  {
+   "pf": 21080,
+   "label": "宠物虹膜增强（左）",
+   "kind": "slider",
+   "source": "skipped 2026-12-23: needs pet photo"
+  },
+  {
+   "pf": 21081,
+   "label": "宠物虹膜增强（右）",
+   "kind": "slider",
+   "source": "skipped 2026-12-23: needs pet photo"
+  },
+  {
+   "pf": 30004,
+   "label": "腮红颜色",
+   "source": "gui-diff 2026-12-23 妆容批 ae RGBA"
+  },
+  {
+   "pf": 30007,
+   "label": "眼线程度（下）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g1"
+  },
+  {
+   "pf": 30028,
+   "label": "脸型预设（路径）",
+   "source": "gui-diff 2026-12-23 脸型批 se 空=无预设"
+  },
+  {
+   "pf": 30031,
+   "min": -100,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 皮肤批 高频增强 UI20 fe0.6"
+  },
+  {
+   "pf": 30032,
+   "min": 0,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 皮肤批"
+  },
+  {
+   "pf": 30035,
+   "label": "RAW配置文件应用程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "inferred: fe=0.5 default, no UI slider for built-in profiles; unconfirmed"
+  },
+  {
+   "pf": 30040,
+   "label": "口红颜色",
+   "source": "gui-diff 2026-12-23 妆容批 ae RGBA"
+  },
+  {
+   "pf": 40100,
+   "label": "淡妆/卸妆开关",
+   "kind": "bool",
+   "source": "GUI diff 2026-12-23 49g3 fe=1"
+  },
+  {
+   "pf": 40101,
+   "label": "卸妆腮红",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40102,
+   "label": "卸妆卧蚕（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40103,
+   "label": "卸妆美瞳（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40104,
+   "label": "卸妆睫毛（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40105,
+   "label": "卸妆眉毛（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40106,
+   "label": "卸妆眼线（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40107,
+   "label": "卸妆眼影（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40108,
+   "label": "卸妆口红",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40109,
+   "label": "卸妆高光",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40110,
+   "label": "卸妆阴影",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40111,
+   "label": "卸妆面部装饰",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40112,
+   "label": "卸妆修容",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40113,
+   "label": "卸妆眼妆（左）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40114,
+   "label": "全脸减淡程度",
+   "kind": "slider",
+   "source": "inferred from makeup-removal group; master value not persisted, unconfirmed",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "pf": 40116,
+   "label": "卸妆卧蚕（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40117,
+   "label": "卸妆美瞳（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40118,
+   "label": "卸妆睫毛（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40119,
+   "label": "卸妆眉毛（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40120,
+   "label": "卸妆眼线（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40121,
+   "label": "卸妆眼影（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 40122,
+   "label": "卸妆眼妆（右）",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g3"
+  },
+  {
+   "pf": 80002,
+   "label": "肤色选择程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 90020,
+   "min": -100,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 妆容批 眼妆增强左 UI15 fe0.575"
+  },
+  {
+   "pf": 90032,
+   "label": "眼妆程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 90033,
+   "label": "主题妆容程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 90091,
+   "label": "腮红素材路径",
+   "source": "gui-diff 2026-12-23 妆容批 se Makeups/Blusher/*"
+  },
+  {
+   "pf": 90095,
+   "label": "口红素材路径",
+   "source": "gui-diff 2026-12-23 妆容批 se Makeups/Lipstick/*"
+  },
+  {
+   "pf": 90119,
+   "min": -100,
+   "max": 100,
+   "source": "gui-diff 2026-12-23 妆容批 眼妆增强右"
+  },
+  {
+   "pf": 90137,
+   "label": "发色选择程度",
+   "min": 0,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 90150,
+   "label": "眉毛增强（左）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  },
+  {
+   "pf": 90151,
+   "label": "眉毛增强（右）",
+   "min": -100,
+   "max": 100,
+   "kind": "slider",
+   "source": "GUI diff 2026-12-23 49g2"
+  }
+ ]
+}

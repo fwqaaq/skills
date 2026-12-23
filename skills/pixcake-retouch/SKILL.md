@@ -2,7 +2,7 @@
 name: pixcake-retouch
 description: 像素蛋糕（PixCake 10.x）商业级 AI 修图指导与操控 Skill。用于选片与精修价值分流、看图诊断、构图与二次裁剪、生成分模块修图方案卡，并通过 MCP、GUI 或人工协同在像素蛋糕中执行精修、人像美型（含下颌线与脸型重塑）、AI 语义蒙版、调色与风格复刻（滨田英明、川内伦子、富士、Portra 400、王家卫、森山大道、蜷川实花、韩系奶油肌、电影青橙）及批量同步导出。只要用户提到“像素蛋糕”“PixCake”“选片”“挑图”“AI挑图”“哪张值得修”“废片筛选”“连拍选优”“修图”“精修”“构图”“二次构图”“裁剪”“比例转换”“人像美型”“下颌线”“瘦脸”“调色”“风格复刻”“批量修图”“证件照修图”，或上传单张/多张照片请求挑选与给出后期方案，都应触发此 Skill。
 metadata:
-  version: 1.5.0
+  version: 1.6.0
   target_app: PixCake 10.2.5 (com.xiangtian.pixcakepc)
   language: zh-CN
   default_aesthetic: 自然优先（默认轻度区间，保留个人辨识度）
@@ -24,9 +24,10 @@ metadata:
 
 按优先级判定执行方式，并读取对应控制文档：
 
-1. **MCP 通道（优先）**：若像素蛋糕官方 MCP 内测已开通且 `tools/list` 返回工具列表，读取 `references/control/mcp.md` 直接调用工具。
-2. **GUI 协同通道（当前默认）**：若 MCP 返回 `Non-beta users cannot use pixcake mcp for now.`，读取 `references/control/gui.md`，结合窗口截图与全局搜索 `⌘F` 定位面板；由 AI 还是用户操作界面，按该文件「谁来操作」判定。
-3. **方案卡人工执行（降级）**：若未授权截图或用户倾向手动操作，直接输出结构化修图方案卡，供用户在像素蛋糕右侧面板逐项调节。
+1. **直写通道（默认执行）**：滑杆数值用 `scripts/pixcake_params.py` 直接写入本地 project.db，读取 `references/control/direct-write.md`。精确、可批量、可审计，不模拟点击。
+2. **GUI 协同通道（创建类兜底）**：新建局部蒙版、选妆容素材、液化涂抹、换天空等直写做不了的动作，读取 `references/control/gui.md` 用界面完成；由 AI 还是用户操作，按该文件「谁来操作」判定。
+3. **MCP 通道（工作流）**：导入、套预设、导出；若官方 MCP 内测已开通，读取 `references/control/mcp.md`。MCP 无滑杆级工具，不替代直写。
+4. **方案卡人工执行（降级）**：若未授权或用户倾向手动操作，输出结构化修图方案卡供用户逐项调节。
 
 每次涉及修改照片或批量操作前，必须先遵守 `references/control/safety.md`。
 
@@ -104,6 +105,7 @@ metadata:
 
 | 需求类型 | 参考文件 | 何时读取 |
 |---|---|---|
+| 操控通道与安全 | `references/control/direct-write.md` | 直写滑杆参数、查参数编号/编码、白平衡写入时 |
 | 操控通道与安全 | `references/control/mcp.md` | 检查或调用像素蛋糕官方 MCP 时 |
 | 操控通道与安全 | `references/control/gui.md` | 使用截图、快捷键、`⌘F` 搜索或换算 LR/像素蛋糕滑杆时 |
 | 操控通道与安全 | `references/control/safety.md` | 执行修改、批量同步、遇到未成年人或证件照时 |
