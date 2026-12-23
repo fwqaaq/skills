@@ -273,3 +273,72 @@ def test_cli_cull_subcommand_json(tmp_path):
     assert data["best_sharpness_file"] == "a.png"
     assert data["ranking_by_sharpness"] == ["a.png", "b.png"]
     assert "note" in data
+
+
+def test_luma_span_and_check_field(tmp_path):
+    hazy = solid(tmp_path, "hazy.png", (128, 128, 128),
+                 patches=[((0, 0, 100, 30), (90, 90, 90)), ((0, 70, 100, 100), (190, 190, 190))])
+    clear = solid(tmp_path, "clear.png", (128, 128, 128),
+                  patches=[((0, 0, 100, 30), (15, 15, 15)), ((0, 70, 100, 100), (242, 242, 242))])
+    s_hazy = measure.stats(hazy)
+    s_clear = measure.stats(clear)
+    assert s_hazy["luma_span"] == pytest.approx(100, abs=1)
+    assert s_clear["luma_span"] == pytest.approx(227, abs=1)
+    assert measure.compare(hazy, clear)["delta"]["luma_span"] == pytest.approx(127, abs=1)
+
+    style = style_file(tmp_path, "luma_span: [200, 245]")
+    assert measure.check(hazy, style)["items"]["luma_span"]["status"] == "偏低"
+    assert measure.check(clear, style)["items"]["luma_span"]["status"] == "达标"
+
+
+def test_neutral_box_detects_yellow_and_green_casts(tmp_path):
+    pure_gray = solid(tmp_path, "ng.png", (180, 180, 180))
+    s_gray = measure.stats(pure_gray, neutral=(10, 10, 40, 40))
+    assert s_gray["neutral_luma"] == pytest.approx(180, abs=1)
+    assert s_gray["neutral_chroma"] == 0
+    assert s_gray["neutral_hue"] is None
+    assert s_gray["warnings"] == []
+
+    yellow_white = solid(tmp_path, "yw.png", (232, 224, 185))
+    s_yw = measure.stats(yellow_white, neutral=(10, 10, 40, 40))
+    assert 80 < s_yw["neutral_hue"] < 115
+    assert s_yw["neutral_chroma"] > 6
+    assert any("中性参照区" in w for w in s_yw["warnings"])
+
+    green_dark = solid(tmp_path, "gd.png", (38, 62, 42))
+    s_gd = measure.stats(green_dark, neutral=(10, 10, 40, 40))
+    assert 120 < s_gd["neutral_hue"] < 165
+    assert s_gd["neutral_chroma"] > 6
+
+
+def test_neutral_coordinates_with_crop_and_bounds(tmp_path):
+    img = solid(tmp_path, "nc.png", (255, 0, 0), size=(200, 100),
+                patches=[((100, 0, 200, 100), (200, 200, 200))])
+    s = measure.stats(img, crop=(100, 0, 100, 100), neutral=(120, 20, 40, 40))
+    assert s["neutral_chroma"] == 0
+    assert s["neutral_hue"] is None
+    with pytest.raises(ValueError):
+        measure.stats(img, crop=(0, 0, 100, 100), neutral=(120, 20, 40, 40))
+
+
+def test_compare_neutral_delta(tmp_path):
+    before = solid(tmp_path, "nb.png", (232, 224, 185))
+    after = solid(tmp_path, "na.png", (222, 222, 222))
+    res = measure.compare(before, after, neutral=(10, 10, 40, 40), after_neutral=(20, 20, 30, 30))
+    assert res["before"]["neutral_chroma"] > 6
+    assert res["after"]["neutral_chroma"] == 0
+    assert res["delta"]["neutral_chroma"] < -6
+    assert res["delta"]["neutral_hue"] is None
+
+
+def test_cli_stats_with_neutral_flag(tmp_path):
+    img = solid(tmp_path, "cli_n.png", (230, 222, 185))
+    script = Path(__file__).parent / "measure.py"
+    out = subprocess.run(
+        [sys.executable, str(script), "stats", str(img), "--neutral", "10,10,40,40"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    data = json.loads(out)
+    assert "luma_span" in data
+    assert data["neutral_chroma"] > 6
+    assert 80 < data["neutral_hue"] < 115

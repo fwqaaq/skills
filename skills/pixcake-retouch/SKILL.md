@@ -1,8 +1,8 @@
 ---
 name: pixcake-retouch
-description: 像素蛋糕（PixCake 10.x）商业级 AI 修图指导与操控 Skill。用于选片与精修价值分流、看图诊断、构图与二次裁剪、生成分模块修图方案卡，并通过 MCP、GUI 或人工协同在像素蛋糕中执行精修、人像美型（含下颌线与脸型重塑）、AI 语义蒙版、调色与风格复刻（滨田英明、川内伦子、富士、Portra 400、王家卫、森山大道、蜷川实花、韩系奶油肌、电影青橙）及批量同步导出。只要用户提到“像素蛋糕”“PixCake”“选片”“挑图”“AI挑图”“哪张值得修”“废片筛选”“连拍选优”“修图”“精修”“构图”“二次构图”“裁剪”“比例转换”“人像美型”“下颌线”“瘦脸”“调色”“风格复刻”“批量修图”“证件照修图”，或上传单张/多张照片请求挑选与给出后期方案，都应触发此 Skill。
+description: 像素蛋糕（PixCake 10.x）商业级 AI 修图指导与操控 Skill。用于选片与精修价值分流、看图诊断、构图禁忌补救与二次裁剪（含 AI 背景扩图确认闸门）、照片通透去灰与去杂色（色阶/单通道曲线/色彩减法）、生成分模块修图方案卡，并通过 MCP、GUI 或人工协同在像素蛋糕中执行精修、人像美型（含下颌线与脸型重塑）、AI 语义蒙版、调色与风格复刻（滨田英明、川内伦子、富士、Portra 400、王家卫、森山大道、蜷川实花、韩系奶油肌、电影青橙）及批量同步导出。只要用户提到“像素蛋糕”“PixCake”“选片”“挑图”“AI挑图”“哪张值得修”“废片筛选”“连拍选优”“修图”“精修”“通透”“去灰”“发灰发脏”“去杂色”“只亮不透”“构图”“构图禁忌”“穿头消除”“二次构图”“裁剪”“AI扩图”“比例转换”“人像美型”“下颌线”“瘦脸”“调色”“风格复刻”“批量修图”“证件照修图”，或上传单张/多张照片请求挑选与给出后期方案，都应触发此 Skill。
 metadata:
-  version: 1.6.0
+  version: 1.7.0
   target_app: PixCake 10.2.5 (com.xiangtian.pixcakepc)
   language: zh-CN
   default_aesthetic: 自然优先（默认轻度区间，保留个人辨识度）
@@ -37,7 +37,7 @@ metadata:
 
 - **多图选片 / 连拍 PK**：先跑 `measure.py cull` 并读 `references/culling/selection.md` 完成三级分流，仅对胜出的 `4~5★` 主片生成第 3 步精修方案卡。
 - **单图硬伤预警**：检出严重跑焦、闭眼或面部死白时，先按 `references/culling/selection.md` 预警“不建议重度精修”并问替代片。无替代片仅给低成本抢救。
-- **单图常规诊断**：必读 `references/diagnosis/checklist.md` 完成第 0 步测量与 6 维检查；涉及裁剪/比例转换读 `references/composition/cropping.md`，涉及美型读 `references/diagnosis/face-shape.md`，按题材读 `references/diagnosis/scenes.md`。
+- **单图常规诊断**：必读 `references/diagnosis/checklist.md` 完成第 0 步测量与 6 维检查（排查发灰/脏杂色时加传 `--neutral x,y,w,h` 并读 `references/color/transparency.md`）；涉及裁剪/构图禁忌补救/比例转换读 `references/composition/cropping.md`，涉及美型读 `references/diagnosis/face-shape.md`，按题材读 `references/diagnosis/scenes.md`。
 
 ### 第 3 步：生成修图方案卡
 
@@ -66,7 +66,7 @@ metadata:
 - 对照：<有参考图用 `compare`；否则 `check --style <风格卡名>` 对照目标指纹>，按偏差修正，最多迭代 3 轮（无风格时只复测 `stats`）
 
 ## 执行前确认
-- 操控方式：<MCP / GUI（AI 操作） / GUI（用户操作） / 人工按卡调节>
+- 操控方式：<直写 / MCP / GUI（AI 操作） / GUI（用户操作） / 人工按卡调节>
 - 风险提示：<是否涉及批量同步、是否超过轻度美型>
 ```
 
@@ -76,7 +76,7 @@ metadata:
 
 遵循以下执行顺序，并严格执行场景红线：
 
-1. **基础校正**：镜头调整 → 透视矫正/水平拉直 → 按选定候选裁剪 → 基础曝光与白平衡还原。
+1. **基础校正**：镜头调整 → 透视拉直（预警吃边切头脚）→ 裁剪（零余量才提需确认的 `AI背景扩图`）→ 曝光、白平衡与通透还原（见 `references/color/transparency.md`）。
 2. **人像清洁与美型**：先在右侧「人像」顶部选定正确对象（女/男/儿童/长辈女/长辈男/单人/所有人），再按「祛瑕疵 → 皮肤质感 → 面部重塑 → 五官 → 头发/妆容 → 身体/衣物」依次处理。
 3. **背景与环境**：清除杂物、去摩尔纹、去眼镜反光、压暗或净化背景。
 4. **调色与风格复刻**：在「调色」完成基础影调还原，在「后调色」叠加风格卡的全部增量（含白平衡、影调、曲线、HSL、颜色分级、滤镜与颗粒）。按下面的「风格复刻闭环」选路径。**曝光防呆**：还原与风格增量绝不重复叠加；正向提亮风格在还原后若 `luma_p50` 已达目标指纹中位值以上或 `highlight_clip` 逼近上限则跳过风格曝光（落在指纹下半区时给轻档增量），面部蒙版在 `skin_luma` 已达指纹中位值以上时也免加曝光（详见 `references/color/fundamentals.md`）。
@@ -115,7 +115,7 @@ metadata:
 | 诊断与场景 | `references/diagnosis/checklist.md` | 每次首次看图诊断时 |
 | 诊断与场景 | `references/diagnosis/face-shape.md` | 需要判断脸型、下颌线或面部不对称时 |
 | 诊断与场景 | `references/diagnosis/scenes.md` | 需要匹配 5 类场景的默认流程与上限时 |
-| 构图与裁剪 | `references/composition/cropping.md` | 询问构图/二次裁剪、比例转换、防切关节或证件照头占比规范时 |
+| 构图与裁剪 | `references/composition/cropping.md` | 询问构图禁忌补救、二次裁剪、比例转换、防切关节或证件照头占比规范时 |
 | 人像精修 | `references/portrait/skin.md` | 祛痘、磨皮、质感保留、中性灰、肤色统一、黑眼圈/眼袋时 |
 | 人像精修 | `references/portrait/face-reshape.md` | 调节下颌线、脸型预设、颧骨、太阳穴、双下巴、颌面矫正时 |
 | 人像精修 | `references/portrait/face-recipes.md` | 需要按具体脸型快速组合面部重塑参数时 |
@@ -125,7 +125,8 @@ metadata:
 | 蒙版与局部 | `references/masks/semantic.md` | 使用人物或背景 AI 语义蒙版时 |
 | 蒙版与局部 | `references/masks/manual.md` | 使用画笔、渐变、颜色/亮度范围、加减运算或 AI 点修 `A` 时 |
 | 蒙版与局部 | `references/masks/local-recipes.md` | 需要常用局部光影与肤色修补组合配方时 |
-| 调色原理 | `references/color/fundamentals.md` | 调整白平衡、影调、HSL、曲线、分级、滤镜与颗粒时 |
+| 调色原理 | `references/color/fundamentals.md` | 调整白平衡、影调、色阶、HSL、曲线、分级、滤镜与颗粒时 |
+| 调色原理 | `references/color/transparency.md` | 照片发灰、“只亮不透”、亮暗交叉杂色净化或 HSL 色彩减法时 |
 | 调色原理 | `references/color/skin-tone-guard.md` | 风格调色导致人物偏青、发黄或发灰时 |
 | 调色原理 | `references/color/ai-color-match.md` | 使用 AI 色彩追色或复刻参考图色调时 |
 | 风格库（9 张） | `references/styles/style-template.md` | 新增风格卡或核对风格卡统一结构时 |

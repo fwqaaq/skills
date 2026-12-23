@@ -4,12 +4,12 @@
 # ///
 """修图量化工具：测量照片的影调、色偏、肤色与清晰度，支持多图选片对比与风格指纹校验。
 
-uv run scripts/measure.py stats <图> [--crop x,y,w,h] [--face x,y,w,h]
-uv run scripts/measure.py compare <前> <后> [--crop] [--face] [--after-crop] [--after-face]
+uv run scripts/measure.py stats <图> [--crop x,y,w,h] [--face x,y,w,h] [--neutral x,y,w,h]
+uv run scripts/measure.py compare <前> <后> [--crop] [--face] [--neutral] [--after-crop] [--after-face] [--after-neutral]
 uv run scripts/measure.py check <图> --style <风格卡名> [--variant 分支] [--crop] [--face]
 uv run scripts/measure.py cull <图1> [图2 ...] [--crop x,y,w,h] [--face x,y,w,h]
 
-坐标均为输入图片的像素坐标（--face 与 --crop 使用同一坐标系）。
+坐标均为输入图片的像素坐标（--face、--neutral 与 --crop 使用同一坐标系）。
 支持常见 PNG/JPEG/WebP/TIFF，并在 macOS 下自动通过内置 sips 解码 .HEIC/.HEIF 与相机 RAW（RAW 仅作初诊参考）。
 色相为 Lab 色相角（0~360°：红≈40、肤色≈45~70、黄≈95、绿≈140、青≈200、蓝≈290），
 与调色面板色轮的 H 值不是同一套刻度。
@@ -37,7 +37,7 @@ RAW_PREVIEW_WARNING = (
 )
 MIN_CHROMA_FOR_HUE = 2.0
 FIELDS = {
-    "luma_p1", "luma_p50", "luma_p99", "highlight_clip_max", "saturation_mean",
+    "luma_p1", "luma_p50", "luma_p99", "luma_span", "highlight_clip_max", "saturation_mean",
     "shadow_hue", "shadow_chroma", "highlight_hue", "highlight_chroma",
     "skin_hue", "skin_luma",
 }
@@ -170,7 +170,23 @@ def skin_stats(rgb):
     return result, warnings
 
 
-def stats(path, crop=None, face=None):
+def neutral_stats(rgb):
+    luma_med = round(float(np.median(luma_of(rgb))), 1)
+    a, b = lab_ab(rgb)
+    mean_a, mean_b = float(a.mean()), float(b.mean())
+    chroma = round(math.hypot(mean_a, mean_b), 1)
+    hue = round(hue_angle(mean_a, mean_b), 1) if chroma >= MIN_CHROMA_FOR_HUE else None
+    warnings = []
+    if chroma > 6.0 and hue is not None:
+        warnings.append(f"中性参照区色度 {chroma}（Lab hue {hue}°），存在明显杂色偏色，请结合固有色核查")
+    return {
+        "neutral_luma": luma_med,
+        "neutral_hue": hue,
+        "neutral_chroma": chroma,
+    }, warnings
+
+
+def stats(path, crop=None, face=None, neutral=None):
     arr = load_rgb(path)
     view = cut(arr, crop) if crop else arr
     rgb = to_pixels(view)
@@ -181,6 +197,7 @@ def stats(path, crop=None, face=None):
         "luma_p1": round(float(p1), 1),
         "luma_p50": round(float(p50), 1),
         "luma_p99": round(float(p99), 1),
+        "luma_span": round(float(p99 - p1), 1),
         "highlight_clip": round(float((luma >= 250).mean()) * 100, 2),
         "shadow_clip": round(float((luma <= 5).mean()) * 100, 2),
         "saturation_mean": round(float(saturation_of(rgb).mean()), 1),
@@ -199,6 +216,13 @@ def stats(path, crop=None, face=None):
         result.update(skin)
         result["face_sharpness"] = sharpness_of(face_view, top_ratio=0.05)
         result["warnings"].extend(warnings)
+    if neutral:
+        if crop:
+            neutral = (neutral[0] - crop[0], neutral[1] - crop[1], neutral[2], neutral[3])
+        neutral_view = cut(view, neutral)
+        n_stats, n_warnings = neutral_stats(to_pixels(neutral_view))
+        result.update(n_stats)
+        result["warnings"].extend(n_warnings)
     return result
 
 
@@ -207,9 +231,10 @@ def hue_delta(before, after):
     return (after - before + 180) % 360 - 180
 
 
-def compare(before, after, crop=None, face=None, after_crop=None, after_face=None):
-    a = stats(before, crop, face)
-    b = stats(after, after_crop or crop, after_face or face)
+def compare(before, after, crop=None, face=None, after_crop=None, after_face=None,
+            neutral=None, after_neutral=None):
+    a = stats(before, crop, face, neutral)
+    b = stats(after, after_crop or crop, after_face or face, after_neutral or neutral)
     delta = {}
     for key, old in a.items():
         if key in ("size", "warnings") or key not in b:
@@ -384,9 +409,12 @@ def main():
             sub.add_argument(name)
         sub.add_argument("--crop", type=parse_box)
         sub.add_argument("--face", type=parse_box)
+        if command in ("stats", "compare"):
+            sub.add_argument("--neutral", type=parse_box)
         if command == "compare":
             sub.add_argument("--after-crop", type=parse_box)
             sub.add_argument("--after-face", type=parse_box)
+            sub.add_argument("--after-neutral", type=parse_box)
         if command == "check":
             sub.add_argument("--style", required=True)
             sub.add_argument("--variant")
@@ -398,9 +426,12 @@ def main():
 
     try:
         if args.command == "stats":
-            result = stats(args.image, args.crop, args.face)
+            result = stats(args.image, args.crop, args.face, args.neutral)
         elif args.command == "compare":
-            result = compare(args.before, args.after, args.crop, args.face, args.after_crop, args.after_face)
+            result = compare(
+                args.before, args.after, args.crop, args.face,
+                args.after_crop, args.after_face, args.neutral, args.after_neutral,
+            )
         elif args.command == "cull":
             result = cull(args.images, args.crop, args.face)
         else:
