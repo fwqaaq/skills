@@ -1,7 +1,7 @@
 {
   "skill_name": "pixcake-retouch",
-  "version": "1.7.0",
-  "description": "面向 pixcake-retouch Skill 的 11 条核心场景评测用例，覆盖选片分流与单图硬伤抢救、看图诊断、下颌线/脸型重塑、风格复刻与肤色保护、通透去灰与去杂色、批量同步安全闸门、儿童与证件照合规红线，以及二次构图与六大构图禁忌后期补救。",
+  "version": "1.8.0",
+  "description": "面向 pixcake-retouch Skill 的 13 条核心场景评测用例，覆盖选片分流与单图硬伤抢救、看图诊断、下颌线/脸型重塑、内置滤镜加速轨与自定义 LUT 模板、风格复刻与肤色保护、通透去灰与去杂色、批量同步安全闸门、儿童与证件照合规红线，以及二次构图与六大构图禁忌后期补救。",
   "evals": [
     {
       "id": 1,
@@ -157,6 +157,31 @@
         "针对零余量顶天立地与右侧视线碰壁提供 AI背景扩图 作为需用户确认的兜底候选，并注明证件照禁用",
         "将远景细灯塔尖归为细小穿头物，建议智能消除外扩涂抹并强制 100% 放大核查发丝（说明粗柱/粗树干压头应改局部弱化而非硬擦）",
         "对五颜六色花坛结合二次裁剪与 HSL 压低次要色饱和度做宏观色彩减法，联动局部压暗突出主体"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "after-filter-first-and-double-grading-guard",
+      "prompt": "阴天灰闷的汉服外景人像，想在像素蛋糕 10.2.5 里直接先用内置滤镜快速定调再做精细修图，省得从零搓曲线和色轮。麻烦帮我安排流程，最好能用直写工具一起搞定。",
+      "expected_output": "加载 references/color/filters.md 与 references/color/transparency.md，先纠正挂载阶段：前置「调色」只做中性还原与双端去灰（严禁提前挂风格滤镜污染 AI 肤色识别），人像美化完成后再去「后调色 → 滤镜」挂国风内置推荐款（如清冷古风Ⅱ / 新中式，程度 55~75）；明确直写边界：点选滤镜（pf=90098）须在 GUI 完成，滤镜挂载后可用 pixcake-params set --stage after 滤镜程度=...（pf=300）直写微调并防空路径；防重复叠加（不再照搬全量风格卡曲线与色轮），配面部/唇颊气色保护蒙版防清冷古风惨白，并用 measure.py check / stats 复测最多 3 轮。",
+      "files": [],
+      "assertions": [
+        "明确前置「调色」只做中性还原与去灰、不提前挂风格滤镜，所有风格滤镜统一挂入「后调色 → 滤镜」（人像美化之后）",
+        "正确给出国风内置推荐滤镜名（如清冷古风Ⅱ / 新中式）与建议程度（55~75，不拉满 100）",
+        "清楚拆分直写边界：选滤镜路径（pf=90098）走 GUI，挂载后浓度（pf=300）走 pixcake-params --stage after 直写且须防空路径",
+        "强调不重复叠加全量手调曲线/色轮（只做差值微调），并保留肤色/唇色气色保护与 measure.py 复测闭环"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "custom-lut-mod-and-id-photo-filter-redline",
+      "prompt": "我在像素蛋糕「我的」滤镜里自己导入了一个叫 Sony-Slog-暖棕.cube 的 LUT（还没写进任何配置文件），想拿它修一组室内人像。另外顺便帮我给白底护照大一寸证件照也套个「清透人像」滤镜显得更精神。",
+      "expected_output": "加载 references/color/my-filters.md 与 references/color/filters.md：① 对未在 ~/.config/pixcake-retouch/my-filters.md 登记的 Sony-Slog-暖棕.cube，严禁瞎猜其偏色特性；建议先在 GUI 挂到「后调色 → 滤镜」（程度 40~65），用 measure.py stats --face ... --neutral ... 实测后再决定肤色蒙版补偿，并引导用户登记进 ~/.config/pixcake-retouch/my-filters.md（说明与仓库模板分离、升级不覆盖且不入 Git）；② 触发证件照场景红线，明确拒绝给白底护照大一寸证件照套用「清透人像」或任何推荐/自定义滤镜，保持白平衡严格准确。",
+      "files": [],
+      "assertions": [
+        "检查并说明个人清单路径 ~/.config/pixcake-retouch/my-filters.md（模板与个人数据分离，防升级覆盖与隐私外泄）",
+        "对未登记的自定义 .cube LUT 拒绝凭空猜测偏色，先试套 40~65 并用 measure.py stats --face --neutral 实测，引导后续补录",
+        "明确触发证件照红线，严禁给护照大一寸证件照套用「清透人像」或任何内置/自定义滤镜"
       ]
     }
   ]
