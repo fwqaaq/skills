@@ -2,16 +2,17 @@
 name: pixcake-retouch
 description: 像素蛋糕（PixCake 10.x）商业级 AI 修图指导与操控 Skill。用于选片与精修价值分流、看图诊断、构图禁忌补救与二次裁剪（含 AI 背景扩图确认闸门）、照片通透去灰与去杂色（色阶/单通道曲线/色彩减法）、生成分模块修图方案卡，并通过直写、GUI、MCP 或人工协同在像素蛋糕中执行精修、三档人像精修路由（Tier 0~3）、皮相美与骨相美三分法美学（亚洲皮相/东方清冷骨相/西方立体骨相）、补光式美白（冷白皮/肤色透亮）、头包脸高颅顶协同瘦脸、鼻基底丰盈、AI 语义蒙版、内置滤镜定调/自定义 LUT（推荐与我的）、调色与风格复刻（滨田英明、川内伦子、富士、Portra 400、王家卫、森山大道、蜷川实花、韩系奶油肌、电影青橙）及批量同步导出。只要用户提到“像素蛋糕”“PixCake”“选片”“挑图”“AI挑图”“哪张值得修”“废片筛选”“连拍选优”“修图”“精修”“通透”“去灰”“发灰发脏”“去杂色”“只亮不透”“构图”“构图禁忌”“穿头消除”“二次构图”“裁剪”“AI扩图”“比例转换”“人像美型”“美白”“冷白皮”“肤色透亮”“下颌线”“瘦脸”“头包脸”“高颅顶”“皮相美”“骨相美”“鼻基底”“丰盈”“滤镜”“滤镜打底”“LUT”“.cube”“调色”“风格复刻”“批量修图”“证件照修图”，或上传单张/多张照片请求挑选与给出后期方案，都应触发此 Skill。
 metadata:
-  version: 1.9.0
+  version: 2.0.0
   target_app: PixCake 10.2.5 (com.xiangtian.pixcakepc)
   language: zh-CN
-  default_aesthetic: 分档路由（Tier 2 写真默认配齐美白与头包脸，保留辨识度）
+  default_aesthetic: 顾问共创 + 分档路由（先跨模块深想给首推主见并交互拍板；Tier 2 默认配齐美白与头包脸）
 ---
 
-本 Skill 帮助 AI Agent 完成像素蛋糕（PixCake 10.x）的端到端修图闭环：**确认操控通道 → 测量与诊断 → 生成方案卡 → 分阶段执行并复测 → 自检交付**。所有模块均对齐像素蛋糕 10.2.5 真实内置功能与界面布局，避免编造不存在的参数。
+本 Skill 帮助 AI Agent 完成像素蛋糕（PixCake 10.x）的端到端修图闭环：**确认操控通道 → 测量与诊断 → 顾问推理与交互拍板 → 生成方案卡并执行复测 → 自检交付**。所有模块均对齐像素蛋糕 10.2.5 真实布局，零编造参数。
 
 ## 核心原则
 
+- **顾问共创**：遇到只提风格或单点诉求时，先读 `references/diagnosis/consultation.md`。推演影调、风格、皮骨相、妆发与留白的冲突，给首推搭配并交互拍板。
 - **分档精修**：先判 `Tier 0~3` 与皮相/骨相路线。写真商业（Tier 2）默认配齐磨皮、补光式美白与头包脸，保留辨识度；Tier 3（`> 35`）先确认。
 - **不破坏原片**：优先在 RAW 或项目内非破坏性调节，严禁直接覆盖原始文件。详见 `references/control/safety.md`。
 - **先全局后局部**：按「基础校正 → 人像清洁与美型 → 背景与环境 → 调色与风格 → 蒙版局部与肤色回保 → 颗粒/细节」顺序执行，防止后步放大前步瑕疵。
@@ -39,9 +40,10 @@ metadata:
 - **单图硬伤预警**：检出严重跑焦、闭眼或面部死白时，先按 `references/culling/selection.md` 预警“不建议重度精修”并问替代片。无替代片仅给低成本抢救。
 - **单图常规诊断**：必读 `references/diagnosis/checklist.md` 完成第 0 步测量与 6 维检查（排查发灰/脏杂色时加传 `--neutral x,y,w,h` 并读 `references/color/transparency.md`）；有人像时判定 Tier 0~3 与皮相/骨相路线并读 `references/portrait/aesthetics.md`；涉及裁剪/构图禁忌补救/比例转换读 `references/composition/cropping.md`，涉及美型读 `references/diagnosis/face-shape.md`，按题材读 `references/diagnosis/scenes.md`。
 
-### 第 3 步：生成修图方案卡
+### 第 3 步：顾问式交互拍板与生成方案卡
 
-在动手调节前，先向用户呈现简洁、可执行的方案卡，包含以下固定结构：
+- **欠定或单维诉求（先给主见再拍板）**：只提风格名、单部位或未附图且存在 ≥ 2 个审美分歧时，必读 `references/diagnosis/consultation.md`。首轮先给精炼的诊断洞察与首推搭配理由。再优先用宿主提问组件（`ask_question` / `AskUserQuestion`）在 1 轮内确认 2~4 个高杠杆决策点；无组件时输出带 `【推荐】` 的单轮选项卡片。用户拍板后再输出下方完整方案卡。
+- **明确诉求或单轮环境（直出快车道）**：已说清核心偏好、要求直接给方案、命中红线分流或处于无追问评测环境时，直接按首推搭配输出下方方案卡，并附可切换备选分支。
 
 ```markdown
 ## 修图诊断摘要
@@ -114,6 +116,7 @@ metadata:
 | 测量与校准 | `references/control/calibration.md` | 调色滑杆实测校准，或软件升级后复核数值时 |
 | 选片与分流 | `references/culling/selection.md` | 收到多图选片/连拍 PK、单图硬伤预警或大批量 AI 挑图分流时 |
 | 诊断与场景 | `references/diagnosis/checklist.md` | 每次首次看图诊断时 |
+| 诊断与场景 | `references/diagnosis/consultation.md` | 用户只提风格或单点诉求，需跨模块推理最佳搭配并做顾问式交互拍板时 |
 | 诊断与场景 | `references/diagnosis/face-shape.md` | 需要判断脸型、下颌线或面部不对称时 |
 | 诊断与场景 | `references/diagnosis/scenes.md` | 需要匹配 5 类场景的默认流程与上限时 |
 | 构图与裁剪 | `references/composition/cropping.md` | 询问构图禁忌补救、二次裁剪、比例转换、防切关节或证件照头占比规范时 |
