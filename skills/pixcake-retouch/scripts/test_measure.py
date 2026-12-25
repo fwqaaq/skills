@@ -342,3 +342,22 @@ def test_cli_stats_with_neutral_flag(tmp_path):
     assert "luma_span" in data
     assert data["neutral_chroma"] > 6
     assert 80 < data["neutral_hue"] < 115
+
+
+def test_builtin_style_cards_fingerprints_load_cleanly():
+    cards = sorted(
+        p for p in measure.STYLE_DIR.glob("*.md") if p.name != "style-template.md"
+    )
+    assert len(cards) == 10
+    for card in cards:
+        if card.stem == "fuji-film":
+            for variant in ("pro400h", "classic-chrome"):
+                fp = measure.load_fingerprint(card, variant)
+                assert fp
+        elif card.stem == "miyazaki-hayao":
+            for variant in ("summer", "twilight"):
+                fp = measure.load_fingerprint(card, variant)
+                assert fp
+        else:
+            fp = measure.load_fingerprint(card)
+            assert fp

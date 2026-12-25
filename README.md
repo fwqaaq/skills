@@ -35,7 +35,7 @@ Each skill lives in `skills/<skill-name>/` with a `SKILL.md` entrypoint and prog
 ```text
 skills/
 ├── chinese-tech-writing/   # SKILL.md + Node.js Markdown linter & templates
-└── pixcake-retouch/        # SKILL.md + 40 domain references + uv/Python Lab meter
+└── pixcake-retouch/        # SKILL.md + 41 domain references + uv/Python Lab meter
 ```
 
 ## Verify

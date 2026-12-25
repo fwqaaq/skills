@@ -1,8 +1,8 @@
 ---
 name: pixcake-retouch
-description: 像素蛋糕（PixCake 10.x）商业级 AI 修图指导与操控 Skill。用于选片与精修价值分流、看图诊断、构图禁忌补救与二次裁剪（含 AI 背景扩图确认闸门）、照片通透去灰与去杂色（色阶/单通道曲线/色彩减法）、生成分模块修图方案卡，并通过直写、GUI、MCP 或人工协同在像素蛋糕中执行精修、三档人像精修路由（Tier 0~3）、皮相美与骨相美三分法美学（亚洲皮相/东方清冷骨相/西方立体骨相）、补光式美白（冷白皮/肤色透亮）、头包脸高颅顶协同瘦脸、鼻基底丰盈、AI 语义蒙版、内置滤镜定调/自定义 LUT（推荐与我的）、调色与风格复刻（滨田英明、川内伦子、富士、Portra 400、王家卫、森山大道、蜷川实花、韩系奶油肌、电影青橙）及批量同步导出。只要用户提到“像素蛋糕”“PixCake”“选片”“挑图”“AI挑图”“哪张值得修”“废片筛选”“连拍选优”“修图”“精修”“通透”“去灰”“发灰发脏”“去杂色”“只亮不透”“构图”“构图禁忌”“穿头消除”“二次构图”“裁剪”“AI扩图”“比例转换”“人像美型”“美白”“冷白皮”“肤色透亮”“下颌线”“瘦脸”“头包脸”“高颅顶”“皮相美”“骨相美”“鼻基底”“丰盈”“滤镜”“滤镜打底”“LUT”“.cube”“调色”“风格复刻”“批量修图”“证件照修图”，或上传单张/多张照片请求挑选与给出后期方案，都应触发此 Skill。
+description: 像素蛋糕（PixCake 10.x）商业级 AI 修图指导与操控 Skill。用于选片与精修价值分流、看图诊断、构图禁忌补救与二次裁剪（含 AI 背景扩图确认闸门）、照片通透去灰与去杂色（色阶/单通道曲线/色彩减法）、生成分模块修图方案卡，并通过直写、GUI、MCP 或人工协同在像素蛋糕中执行精修、三档人像精修路由（Tier 0~3）、皮相美与骨相美三分法美学（亚洲皮相/东方清冷骨相/西方立体骨相）、补光式美白（冷白皮/肤色透亮）、头包脸高颅顶协同瘦脸、鼻基底丰盈、AI 语义蒙版、内置滤镜定调/自定义 LUT（推荐与我的）、调色与风格复刻（滨田英明、川内伦子、富士、Portra 400、王家卫、森山大道、蜷川实花、韩系奶油肌、电影青橙、宫崎骏/吉卜力）及批量同步导出。只要用户提到“像素蛋糕”“PixCake”“选片”“挑图”“AI挑图”“哪张值得修”“废片筛选”“连拍选优”“修图”“精修”“通透”“去灰”“发灰发脏”“去杂色”“只亮不透”“构图”“构图禁忌”“穿头消除”“二次构图”“裁剪”“AI扩图”“比例转换”“人像美型”“美白”“冷白皮”“肤色透亮”“下颌线”“瘦脸”“头包脸”“高颅顶”“皮相美”“骨相美”“鼻基底”“丰盈”“滤镜”“滤镜打底”“LUT”“.cube”“调色”“风格复刻”“宫崎骏”“吉卜力”“漫画云”“批量修图”“证件照修图”，或上传单张/多张照片请求挑选与给出后期方案，都应触发此 Skill。
 metadata:
-  version: 2.0.0
+  version: 2.1.0
   target_app: PixCake 10.2.5 (com.xiangtian.pixcakepc)
   language: zh-CN
   default_aesthetic: 顾问共创 + 分档路由（先跨模块深想给首推主见并交互拍板；Tier 2 默认配齐美白与头包脸）
@@ -136,16 +136,17 @@ metadata:
 | 调色原理 | `references/color/transparency.md` | 照片发灰、“只亮不透”、亮暗交叉杂色净化或 HSL 色彩减法时 |
 | 调色原理 | `references/color/skin-tone-guard.md` | 风格调色导致人物偏青、发黄或发灰时 |
 | 调色原理 | `references/color/ai-color-match.md` | 使用 AI 色彩追色或复刻参考图色调时 |
-| 风格库（9 张） | `references/styles/style-template.md` | 新增风格卡或核对风格卡统一结构时 |
-| 风格库（9 张） | `references/styles/hamada-hideaki.md` | 滨田英明：日系空气感、青蓝阴影、微暖肤色 |
-| 风格库（9 张） | `references/styles/kawauchi-rinko.md` | 川内伦子：高调过曝、柔光诗意、轻盈透明 |
-| 风格库（9 张） | `references/styles/fuji-film.md` | 富士胶片：Pro400H 日系空气感 / Classic Chrome 纪实 |
-| 风格库（9 张） | `references/styles/kodak-portra400.md` | Kodak Portra 400：暖调通透、柔和人像胶片 |
-| 风格库（9 张） | `references/styles/wong-kar-wai.md` | 王家卫/港风：高反差、绿黄霓虹、青绿暗部 |
-| 风格库（9 张） | `references/styles/moriyama-daido.md` | 森山大道：高反差黑白、粗颗粒、街头情绪 |
-| 风格库（9 张） | `references/styles/ninagawa-mika.md` | 蜷川实花：高饱和、艳丽花色、浓郁反差 |
-| 风格库（9 张） | `references/styles/korean-clean.md` | 韩系奶油肌/清透白：柔和低对比、细腻通透 |
-| 风格库（9 张） | `references/styles/teal-orange.md` | 电影青橙：冷暖强互补、暗部青蓝、高光暖橙 |
+| 风格库（10 张） | `references/styles/style-template.md` | 新增风格卡或核对风格卡统一结构时 |
+| 风格库（10 张） | `references/styles/hamada-hideaki.md` | 滨田英明：日系空气感、青蓝阴影、微暖肤色 |
+| 风格库（10 张） | `references/styles/kawauchi-rinko.md` | 川内伦子：高调过曝、柔光诗意、轻盈透明 |
+| 风格库（10 张） | `references/styles/fuji-film.md` | 富士胶片：Pro400H 日系空气感 / Classic Chrome 纪实 |
+| 风格库（10 张） | `references/styles/kodak-portra400.md` | Kodak Portra 400：暖调通透、柔和人像胶片 |
+| 风格库（10 张） | `references/styles/wong-kar-wai.md` | 王家卫/港风：高反差、绿黄霓虹、青绿暗部 |
+| 风格库（10 张） | `references/styles/moriyama-daido.md` | 森山大道：高反差黑白、粗颗粒、街头情绪 |
+| 风格库（10 张） | `references/styles/ninagawa-mika.md` | 蜷川实花：高饱和、艳丽花色、浓郁反差 |
+| 风格库（10 张） | `references/styles/korean-clean.md` | 韩系奶油肌/清透白：柔和低对比、细腻通透 |
+| 风格库（10 张） | `references/styles/teal-orange.md` | 电影青橙：冷暖强互补、暗部青蓝、高光暖橙 |
+| 风格库（10 张） | `references/styles/miyazaki-hayao.md` | 宫崎骏/吉卜力：漫画云蓝天、水粉翠绿、金色黄昏双分支 |
 | 背景与环境 | `references/background/environment.md` | 净化背景、换背景/天空、AI 消除、去摩尔纹、去反光、景深虚化时 |
 | 工作流与导出 | `references/workflow/presets-batch.md` | 保存预设、AI 挑图、标准片批量同步与同步项配置时 |
 | 工作流与导出 | `references/workflow/export.md` | 导出格式、色彩空间、证件照排版与自定义水印时 |

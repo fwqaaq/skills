@@ -35,7 +35,7 @@ npx skills add fwqaaq/skills --skill pixcake-retouch
 ```text
 skills/
 ├── chinese-tech-writing/   # SKILL.md + Node.js Markdown 检查器与文档模板
-└── pixcake-retouch/        # SKILL.md + 40 份领域参考文档 + uv/Python 测量工具
+└── pixcake-retouch/        # SKILL.md + 41 份领域参考文档 + uv/Python 测量工具
 ```
 
 ## 校验与测试
